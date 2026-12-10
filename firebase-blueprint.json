@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Profile",
+      "description": "Portfolio owner public profile, summary, contact details, resume link, and social links.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "headlineAccent": { "type": "string", "maxLength": 80 },
+        "introduction": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 120 },
+        "profileImage": { "type": "string", "maxLength": 500 },
+        "resumeUrl": { "type": "string", "maxLength": 500 },
+        "resumeFileName": { "type": "string", "maxLength": 180 },
+        "professionalSummary": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "university": { "type": "string", "maxLength": 200 },
+        "degree": { "type": "string", "maxLength": 200 },
+        "graduationPeriod": { "type": "string", "maxLength": 60 },
+        "cgpa": { "type": "string", "maxLength": 30 },
+        "socialLinks": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "role", "introduction", "email", "location", "professionalSummary", "updatedAt"]
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Individual technical skill grouped by category.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "skillName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "icon": { "type": "string", "maxLength": 50 },
+        "categoryOrder": { "type": "number" },
+        "displayOrder": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "skillName", "categoryOrder", "displayOrder", "isVisible", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Developer portfolio project item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "features": { "type": "array" },
+        "technologies": { "type": "array" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "githubUrl": { "type": "string", "maxLength": 500 },
+        "liveDemoUrl": { "type": "string", "maxLength": 500 },
+        "displayOrder": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "description", "features", "technologies", "displayOrder", "isPublished", "createdAt", "updatedAt"]
+    },
+    "Education": {
+      "title": "Education",
+      "description": "Academic degree and institution record.",
+      "type": "object",
+      "properties": {
+        "institution": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "degree": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "duration": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "cgpa": { "type": "string", "maxLength": 40 },
+        "displayOrder": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["institution", "degree", "duration", "displayOrder", "isVisible", "updatedAt"]
+    },
+    "Certification": {
+      "title": "Certification",
+      "description": "Verified certification or technical assessment.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "achievement": { "type": "string", "maxLength": 120 },
+        "score": { "type": "string", "maxLength": 40 },
+        "certificateImageUrl": { "type": "string", "maxLength": 500 },
+        "credentialUrl": { "type": "string", "maxLength": 500 },
+        "issueDate": { "type": "string", "maxLength": 60 },
+        "displayOrder": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "organization", "displayOrder", "isVisible", "updatedAt"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "Verified milestone or problem-solving achievement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "description": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "maxLength": 80 },
+        "displayOrder": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "displayOrder", "isVisible", "updatedAt"]
+    },
+    "CodingProfile": {
+      "title": "CodingProfile",
+      "description": "Competitive programming or coding platform summary.",
+      "type": "object",
+      "properties": {
+        "platform": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "profileUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "problemsSolved": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "displayOrder": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platform", "profileUrl", "problemsSolved", "displayOrder", "isVisible", "updatedAt"]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "Optional verified work experience entries managed by admin.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "company": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "duration": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "displayOrder": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "company", "duration", "displayOrder", "isVisible", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Private visitor contact inquiry stored in Firestore for admin review.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 150 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "inquiryType": { "type": "string", "enum": ["Job Opportunity", "Project Collaboration", "General Inquiry", "Other"] },
+        "message": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "isRead": { "type": "boolean" }
+      },
+      "required": ["fullName", "email", "subject", "inquiryType", "message", "createdAt", "isRead"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global site metadata, default theme, and section visibility toggles.",
+      "type": "object",
+      "properties": {
+        "websiteTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "metaDescription": { "type": "string", "minLength": 1, "maxLength": 320 },
+        "defaultTheme": { "type": "string", "enum": ["system", "light", "dark"] },
+        "sectionVisibility": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["websiteTitle", "metaDescription", "defaultTheme", "sectionVisibility", "updatedAt"]
+    },
+    "MediaFile": {
+      "title": "MediaFile",
+      "description": "Metadata for uploaded files stored in Firebase Storage.",
+      "type": "object",
+      "properties": {
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "fileType": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["resume", "profile", "project", "certificate", "other"] },
+        "url": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "storagePath": { "type": "string", "maxLength": 400 },
+        "sizeBytes": { "type": "number" },
+        "uploadedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fileName", "category", "url", "uploadedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin UID registry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/portfolio_profile/{profileId}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Publicly readable portfolio owner profile; admin-only writes."
+    },
+    "/portfolio_skills/{skillId}": {
+      "schema": { "$ref": "#/entities/Skill" },
+      "description": "Visible skills readable by public; admin-only writes."
+    },
+    "/portfolio_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Published projects readable by public; unpublished and writes restricted to admin."
+    },
+    "/portfolio_education/{educationId}": {
+      "schema": { "$ref": "#/entities/Education" },
+      "description": "Visible education records readable by public; admin-only writes."
+    },
+    "/portfolio_certifications/{certId}": {
+      "schema": { "$ref": "#/entities/Certification" },
+      "description": "Visible certifications readable by public; admin-only writes."
+    },
+    "/portfolio_achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/Achievement" },
+      "description": "Visible achievements readable by public; admin-only writes."
+    },
+    "/portfolio_codingProfiles/{profileId}": {
+      "schema": { "$ref": "#/entities/CodingProfile" },
+      "description": "Visible coding profiles readable by public; admin-only writes."
+    },
+    "/portfolio_experience/{expId}": {
+      "schema": { "$ref": "#/entities/Experience" },
+      "description": "Optional verified experience entries readable when visible; admin-only writes."
+    },
+    "/portfolio_contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Public create-only contact form submissions; read/update/delete restricted to admin."
+    },
+    "/portfolio_siteSettings/{settingsId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Publicly readable site settings; admin-only writes."
+    },
+    "/portfolio_mediaFiles/{fileId}": {
+      "schema": { "$ref": "#/entities/MediaFile" },
+      "description": "Uploaded file registry restricted to admin."
+    },
+    "/portfolio_admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin authorization lookup documents; self-read for signed-in UID, admin-only write."
+    }
+  }
+}

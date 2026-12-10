@@ -1,0 +1,242 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   1. DESIGN TOKENS & THEME VARIABLES
+   ========================================================================== */
+:root {
+  --bg-canvas: #ffffff;
+  --bg-surface: #f7f8f7;
+  --bg-elevated: #ffffff;
+  --bg-hover: #f0f2ef;
+  --border-hairline: #e4e7e2;
+  --border-strong: #cdd3cb;
+  --text-primary: #111315;
+  --text-secondary: #4b525c;
+  --text-muted: #6e7580;
+  --accent-lime: #2563eb;
+  --accent-lime-hover: #1d4ed8;
+  --accent-lime-text: #1d4ed8;
+  --accent-lime-soft: rgba(37, 99, 235, 0.12);
+  --accent-ink: #ffffff;
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark {
+  --bg-canvas: #0b0d0e;
+  --bg-surface: #131618;
+  --bg-elevated: #171b1e;
+  --bg-hover: #1e2327;
+  --border-hairline: #24292e;
+  --border-strong: #343b42;
+  --text-primary: #f3f5f7;
+  --text-secondary: #b2bac4;
+  --text-muted: #848d98;
+  --accent-lime: #3b82f6;
+  --accent-lime-hover: #60a5fa;
+  --accent-lime-text: #60a5fa;
+  --accent-lime-soft: rgba(59, 130, 246, 0.16);
+  --accent-ink: #ffffff;
+}
+
+/* ==========================================================================
+   2. GLOBAL BASE & ACCESSIBILITY
+   ========================================================================== */
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 200ms var(--ease-settle), color 200ms var(--ease-settle);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--accent-lime-hover);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   3. PORTFOLIO LAYOUT & SURFACE CLASSES
+   ========================================================================== */
+.portfolio-shell {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+.portfolio-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.portfolio-section {
+  padding-top: 5.5rem;
+  padding-bottom: 5.5rem;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.portfolio-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.75rem;
+  transition: border-color 180ms var(--ease-settle), transform 180ms var(--ease-settle), background-color 180ms var(--ease-settle);
+}
+
+.portfolio-card-interactive:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.portfolio-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--accent-lime);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.5rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 40px;
+  transition: background-color 160ms var(--ease-settle), transform 160ms var(--ease-settle);
+}
+
+.portfolio-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-lime-hover);
+  transform: translateY(-1px);
+}
+
+.portfolio-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.portfolio-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.5rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 40px;
+  transition: background-color 160ms var(--ease-settle), border-color 160ms var(--ease-settle);
+}
+
+.portfolio-btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-surface);
+  border-color: var(--border-strong);
+}
+
+.portfolio-input {
+  width: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.5rem;
+  padding: 0.6875rem 0.875rem;
+  font-size: 0.9375rem;
+  transition: border-color 160ms var(--ease-settle), background-color 160ms var(--ease-settle);
+}
+
+.portfolio-input::placeholder {
+  color: var(--text-muted);
+}
+
+.portfolio-input:focus {
+  outline: none;
+  border-color: var(--accent-lime-hover);
+}
+
+/* ==========================================================================
+   4. SECTION REVEAL & MOTION
+   ========================================================================== */
+.reveal-block {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 420ms var(--ease-settle), transform 420ms var(--ease-settle);
+}
+
+.reveal-block.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-block,
+  .reveal-block.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   5. RESPONSIVE ADJUSTMENTS
+   ========================================================================== */
+@media (max-width: 768px) {
+  .portfolio-section {
+    padding-top: 3.75rem;
+    padding-bottom: 3.75rem;
+  }
+  .portfolio-container {
+    padding-left: 1.125rem;
+    padding-right: 1.125rem;
+  }
+}

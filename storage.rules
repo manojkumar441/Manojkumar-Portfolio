@@ -1,0 +1,40 @@
+// ============================================================================
+// MERGE NOTICE FOR EXISTING FIREBASE PROJECT (`habit-tracker-8b20e`)
+// ============================================================================
+// Portfolio media assets are isolated under `/portfolio/{category}/{fileName}`.
+// Merge the `/portfolio/{category}/{fileName}` match block and `isPortfolioAdmin()`
+// helper into your existing Storage rules in `habit-tracker-8b20e` without
+// overwriting existing Habit Tracker storage paths.
+// ============================================================================
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isPortfolioVerifiedUser() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isPortfolioAdmin() {
+      return isPortfolioVerifiedUser() && (
+        request.auth.token.email in ['mansoorsk115@gmail.com', 'ramagiri.manojkumar77@gmail.com']
+      );
+    }
+
+    // Portfolio media assets: publicly readable, strictly admin-only writes with type & size limits
+    match /portfolio/{category}/{fileName} {
+      allow read: if true;
+      allow write: if isPortfolioAdmin()
+        && category in ['resume', 'profile', 'project', 'certificate', 'other']
+        && request.resource.size <= 10 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('image/.*') ||
+          request.resource.contentType == 'application/pdf'
+        );
+      allow delete: if isPortfolioAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
