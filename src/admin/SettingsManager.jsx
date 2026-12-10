@@ -1,5 +1,6 @@
 import { Save, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { formatFirestoreErrorMessage } from '../services/firebase';
 import { saveSiteSettings } from '../services/firestoreService';
 
 const SECTION_LABELS = [
@@ -40,7 +41,10 @@ export default function SettingsManager({ siteSettings, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'Site settings and SEO metadata updated.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to save settings.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to save settings.'),
+      });
     } finally {
       setSaving(false);
     }

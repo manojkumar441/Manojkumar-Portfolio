@@ -1,5 +1,6 @@
 import { Edit2, Eye, EyeOff, Plus, Trash2, Upload, X } from 'lucide-react';
 import { useState } from 'react';
+import { formatFirestoreErrorMessage } from '../services/firebase';
 import {
   deleteProject,
   saveMediaFileRecord,
@@ -58,7 +59,10 @@ export default function ProjectsManager({ projects, onSaved }) {
       setForm((p) => ({ ...p, imageUrl: uploaded.url }));
       setStatus({ type: 'success', text: 'Project image uploaded. Save project to apply.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Image upload failed.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Image upload failed.'),
+      });
     } finally {
       setUploading(false);
     }
@@ -100,7 +104,10 @@ export default function ProjectsManager({ projects, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'Project saved to Firestore.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to save project.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to save project.'),
+      });
     } finally {
       setSaving(false);
     }
@@ -114,7 +121,10 @@ export default function ProjectsManager({ projects, onSaved }) {
       });
       await onSaved();
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to update status.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to update status.'),
+      });
     }
   };
 
@@ -125,7 +135,10 @@ export default function ProjectsManager({ projects, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'Project deleted.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to delete project.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to delete project.'),
+      });
     }
   };
 

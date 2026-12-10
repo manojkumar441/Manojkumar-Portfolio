@@ -1,5 +1,6 @@
 import { Edit2, Plus, Trash2, Upload, X } from 'lucide-react';
 import { useState } from 'react';
+import { formatFirestoreErrorMessage } from '../services/firebase';
 import {
   deleteAchievement,
   deleteCertification,
@@ -55,7 +56,10 @@ export default function HighlightsManager({ certifications, achievements, onSave
         text: 'Certificate file uploaded. Click Save Certification to attach it.',
       });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Upload failed.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Upload failed.'),
+      });
     } finally {
       setUploading(false);
     }
@@ -75,7 +79,10 @@ export default function HighlightsManager({ certifications, achievements, onSave
       await onSaved();
       setStatus({ type: 'success', text: 'Certification saved.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to save certification.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to save certification.'),
+      });
     } finally {
       setSavingCert(false);
     }
@@ -88,7 +95,10 @@ export default function HighlightsManager({ certifications, achievements, onSave
       await onSaved();
       setStatus({ type: 'success', text: 'Certification deleted.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to delete certification.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to delete certification.'),
+      });
     }
   };
 
@@ -106,7 +116,10 @@ export default function HighlightsManager({ certifications, achievements, onSave
       await onSaved();
       setStatus({ type: 'success', text: 'Achievement saved.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to save achievement.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to save achievement.'),
+      });
     } finally {
       setSavingAch(false);
     }
@@ -119,7 +132,10 @@ export default function HighlightsManager({ certifications, achievements, onSave
       await onSaved();
       setStatus({ type: 'success', text: 'Achievement deleted.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to delete achievement.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to delete achievement.'),
+      });
     }
   };
 
@@ -328,7 +344,20 @@ export default function HighlightsManager({ certifications, achievements, onSave
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setCertForm(cert)}
+                  onClick={() =>
+                    setCertForm({
+                      id: cert.id,
+                      title: cert.title || '',
+                      organization: cert.organization || '',
+                      achievement: cert.achievement || '',
+                      score: cert.score || '',
+                      issueDate: cert.issueDate || '',
+                      credentialUrl: cert.credentialUrl || '',
+                      certificateImageUrl: cert.certificateImageUrl || '',
+                      displayOrder: cert.displayOrder ?? 1,
+                      isVisible: cert.isVisible !== false,
+                    })
+                  }
                   className="portfolio-btn-secondary text-xs px-3 py-1.5 min-h-[36px]"
                 >
                   <Edit2 className="w-3.5 h-3.5" />
@@ -457,7 +486,16 @@ export default function HighlightsManager({ certifications, achievements, onSave
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setAchForm(ach)}
+                  onClick={() =>
+                    setAchForm({
+                      id: ach.id,
+                      title: ach.title || '',
+                      description: ach.description || '',
+                      category: ach.category || '',
+                      displayOrder: ach.displayOrder ?? 1,
+                      isVisible: ach.isVisible !== false,
+                    })
+                  }
                   className="portfolio-btn-secondary text-xs px-3 py-1.5 min-h-[36px]"
                 >
                   <Edit2 className="w-3.5 h-3.5" />

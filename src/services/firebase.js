@@ -95,6 +95,52 @@ export function isFirestoreOfflineError(error) {
   );
 }
 
+export function isPermissionDeniedError(error) {
+  const code = error?.code || '';
+  let msg = (error instanceof Error ? error.message : String(error || '')).toLowerCase();
+  try {
+    const parsed = JSON.parse(error instanceof Error ? error.message : String(error || ''));
+    if (parsed?.error) {
+      msg = String(parsed.error).toLowerCase();
+    }
+  } catch {
+    // Not JSON-encoded error
+  }
+  return (
+    code === 'permission-denied' ||
+    msg.includes('missing or insufficient permissions') ||
+    msg.includes('permission-denied')
+  );
+}
+
+export function formatFirestoreErrorMessage(
+  error,
+  fallbackMessage = 'A Firestore request failed. Please try again.'
+) {
+  const raw = error instanceof Error ? error.message : String(error || '');
+  if (!raw) return fallbackMessage;
+
+  let inner = raw;
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed?.error) {
+      inner = String(parsed.error);
+    }
+  } catch {
+    // Plain error message
+  }
+
+  const lower = inner.toLowerCase();
+  if (lower.includes('permission') || lower.includes('insufficient')) {
+    return 'Firestore denied permission for this operation. Verify that /firestore.rules is merged into your habit-tracker-8b20e Firestore Rules and that you are signed in with an email-verified admin account.';
+  }
+  if (isFirestoreOfflineError(error) || lower.includes('offline') || lower.includes('unavailable')) {
+    return 'Cloud Firestore is currently offline or unreachable. Verify your connection and ensure the (default) Firestore database is enabled in habit-tracker-8b20e.';
+  }
+
+  return inner || fallbackMessage;
+}
+
 /**
  * Throws a structured JSON error payload whenever Firestore denies access or fails,
  * enabling accurate diagnostics and ErrorBoundary handling.

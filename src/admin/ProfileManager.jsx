@@ -1,5 +1,6 @@
 import { Save, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { formatFirestoreErrorMessage } from '../services/firebase';
 import { saveMediaFileRecord, saveProfile } from '../services/firestoreService';
 import { uploadPortfolioFile } from '../services/storageService';
 
@@ -43,7 +44,7 @@ export default function ProfileManager({ profile, onSaved }) {
     } catch (err) {
       setStatus({
         type: 'error',
-        text: err?.message || 'Unable to upload image.',
+        text: formatFirestoreErrorMessage(err, 'Unable to upload image.'),
       });
     } finally {
       setUploading(false);
@@ -61,7 +62,7 @@ export default function ProfileManager({ profile, onSaved }) {
     } catch (err) {
       setStatus({
         type: 'error',
-        text: err?.message || 'Failed to save profile.',
+        text: formatFirestoreErrorMessage(err, 'Failed to save profile.'),
       });
     } finally {
       setSaving(false);

@@ -30,6 +30,7 @@ import {
   handleFirestoreError,
   isFirebaseConfigured,
   isFirestoreOfflineError,
+  isPermissionDeniedError,
   OperationType,
 } from './firebase';
 
@@ -62,11 +63,11 @@ function sortByOrder(items) {
   return [...items].sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
 }
 
-function sanitizeUrl(url) {
+function sanitizeUrl(url, maxLen = 500) {
   const trimmed = (url || '').trim();
   if (!trimmed) return '';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed.slice(0, 500);
-  if (/^\/assets\/[a-zA-Z0-9_.\-\/]+$/.test(trimmed)) return trimmed.slice(0, 500);
+  if (/^https?:\/\//i.test(trimmed)) return trimmed.slice(0, maxLen);
+  if (/^\/assets\/[a-zA-Z0-9_.\-\/]+$/.test(trimmed)) return trimmed.slice(0, maxLen);
   return '';
 }
 
@@ -92,16 +93,6 @@ function getFallbackPortfolioData() {
     codingProfiles: INITIAL_CODING_PROFILES,
     experience: INITIAL_EXPERIENCE,
   };
-}
-
-function isPermissionDeniedError(error) {
-  const code = error?.code || '';
-  const msg = (error instanceof Error ? error.message : String(error || '')).toLowerCase();
-  return (
-    code === 'permission-denied' ||
-    msg.includes('missing or insufficient permissions') ||
-    msg.includes('permission-denied')
-  );
 }
 
 class PublicFallbackSignal extends Error {
@@ -488,67 +479,135 @@ export async function fetchAdminSummaryCounts() {
 export async function seedInitialPortfolioToFirestore() {
   requireDb();
 
+  let profileSnap;
+  let settingsSnap;
+  let skillsSnap;
+  let projectsSnap;
+  let educationSnap;
+  let certsSnap;
+  let achievementsSnap;
+  let codingSnap;
+
+  try {
+    [
+      profileSnap,
+      settingsSnap,
+      skillsSnap,
+      projectsSnap,
+      educationSnap,
+      certsSnap,
+      achievementsSnap,
+      codingSnap,
+    ] = await Promise.all([
+      getDoc(doc(db, PORTFOLIO_COLLECTIONS.profile, 'main')),
+      getDoc(doc(db, PORTFOLIO_COLLECTIONS.siteSettings, 'main')),
+      getDocs(query(collection(db, PORTFOLIO_COLLECTIONS.skills), limit(1))),
+      getDocs(query(collection(db, PORTFOLIO_COLLECTIONS.projects), limit(1))),
+      getDocs(query(collection(db, PORTFOLIO_COLLECTIONS.education), limit(1))),
+      getDocs(query(collection(db, PORTFOLIO_COLLECTIONS.certifications), limit(1))),
+      getDocs(query(collection(db, PORTFOLIO_COLLECTIONS.achievements), limit(1))),
+      getDocs(query(collection(db, PORTFOLIO_COLLECTIONS.codingProfiles), limit(1))),
+    ]);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, 'seed-initial-portfolio');
+  }
+
   const batch = writeBatch(db);
   const now = serverTimestamp();
+  let writeCount = 0;
 
-  batch.set(doc(db, PORTFOLIO_COLLECTIONS.profile, 'main'), {
-    name: INITIAL_PROFILE.name,
-    role: INITIAL_PROFILE.role,
-    headlineAccent: INITIAL_PROFILE.headlineAccent,
-    introduction: INITIAL_PROFILE.introduction,
-    email: INITIAL_PROFILE.email,
-    phone: INITIAL_PROFILE.phone,
-    location: INITIAL_PROFILE.location,
-    profileImage: INITIAL_PROFILE.profileImage,
-    resumeUrl: INITIAL_PROFILE.resumeUrl,
-    resumeFileName: INITIAL_PROFILE.resumeFileName,
-    professionalSummary: INITIAL_PROFILE.professionalSummary,
-    university: INITIAL_PROFILE.university,
-    degree: INITIAL_PROFILE.degree,
-    graduationPeriod: INITIAL_PROFILE.graduationPeriod,
-    cgpa: INITIAL_PROFILE.cgpa,
-    socialLinks: INITIAL_PROFILE.socialLinks,
-    updatedAt: now,
-  });
-
-  batch.set(doc(db, PORTFOLIO_COLLECTIONS.siteSettings, 'main'), {
-    ...INITIAL_SITE_SETTINGS,
-    updatedAt: now,
-  });
-
-  INITIAL_SKILLS.forEach((skill) => {
-    const { id, ...rest } = skill;
-    batch.set(doc(db, PORTFOLIO_COLLECTIONS.skills, id), { ...rest, updatedAt: now });
-  });
-
-  INITIAL_PROJECTS.forEach((proj) => {
-    const { id, ...rest } = proj;
-    batch.set(doc(db, PORTFOLIO_COLLECTIONS.projects, id), {
-      ...rest,
-      createdAt: now,
+  if (!profileSnap.exists()) {
+    batch.set(doc(db, PORTFOLIO_COLLECTIONS.profile, 'main'), {
+      name: INITIAL_PROFILE.name,
+      role: INITIAL_PROFILE.role,
+      headlineAccent: INITIAL_PROFILE.headlineAccent,
+      introduction: INITIAL_PROFILE.introduction,
+      email: INITIAL_PROFILE.email,
+      phone: INITIAL_PROFILE.phone,
+      location: INITIAL_PROFILE.location,
+      profileImage: INITIAL_PROFILE.profileImage,
+      resumeUrl: INITIAL_PROFILE.resumeUrl,
+      resumeFileName: INITIAL_PROFILE.resumeFileName,
+      professionalSummary: INITIAL_PROFILE.professionalSummary,
+      university: INITIAL_PROFILE.university,
+      degree: INITIAL_PROFILE.degree,
+      graduationPeriod: INITIAL_PROFILE.graduationPeriod,
+      cgpa: INITIAL_PROFILE.cgpa,
+      socialLinks: INITIAL_PROFILE.socialLinks,
       updatedAt: now,
     });
-  });
+    writeCount += 1;
+  }
 
-  INITIAL_EDUCATION.forEach((edu) => {
-    const { id, ...rest } = edu;
-    batch.set(doc(db, PORTFOLIO_COLLECTIONS.education, id), { ...rest, updatedAt: now });
-  });
+  if (!settingsSnap.exists()) {
+    batch.set(doc(db, PORTFOLIO_COLLECTIONS.siteSettings, 'main'), {
+      ...INITIAL_SITE_SETTINGS,
+      updatedAt: now,
+    });
+    writeCount += 1;
+  }
 
-  INITIAL_CERTIFICATIONS.forEach((cert) => {
-    const { id, ...rest } = cert;
-    batch.set(doc(db, PORTFOLIO_COLLECTIONS.certifications, id), { ...rest, updatedAt: now });
-  });
+  if (skillsSnap.empty) {
+    INITIAL_SKILLS.forEach((skill) => {
+      const { id, ...rest } = skill;
+      batch.set(doc(db, PORTFOLIO_COLLECTIONS.skills, id), { ...rest, updatedAt: now });
+      writeCount += 1;
+    });
+  }
 
-  INITIAL_ACHIEVEMENTS.forEach((ach) => {
-    const { id, ...rest } = ach;
-    batch.set(doc(db, PORTFOLIO_COLLECTIONS.achievements, id), { ...rest, updatedAt: now });
-  });
+  if (projectsSnap.empty) {
+    INITIAL_PROJECTS.forEach((proj) => {
+      const { id, ...rest } = proj;
+      batch.set(doc(db, PORTFOLIO_COLLECTIONS.projects, id), {
+        ...rest,
+        createdAt: now,
+        updatedAt: now,
+      });
+      writeCount += 1;
+    });
+  }
 
-  INITIAL_CODING_PROFILES.forEach((cp) => {
-    const { id, ...rest } = cp;
-    batch.set(doc(db, PORTFOLIO_COLLECTIONS.codingProfiles, id), { ...rest, updatedAt: now });
-  });
+  if (educationSnap.empty) {
+    INITIAL_EDUCATION.forEach((edu) => {
+      const { id, ...rest } = edu;
+      batch.set(doc(db, PORTFOLIO_COLLECTIONS.education, id), { ...rest, updatedAt: now });
+      writeCount += 1;
+    });
+  }
+
+  if (certsSnap.empty) {
+    INITIAL_CERTIFICATIONS.forEach((cert) => {
+      const { id, ...rest } = cert;
+      batch.set(doc(db, PORTFOLIO_COLLECTIONS.certifications, id), {
+        ...rest,
+        updatedAt: now,
+      });
+      writeCount += 1;
+    });
+  }
+
+  if (achievementsSnap.empty) {
+    INITIAL_ACHIEVEMENTS.forEach((ach) => {
+      const { id, ...rest } = ach;
+      batch.set(doc(db, PORTFOLIO_COLLECTIONS.achievements, id), { ...rest, updatedAt: now });
+      writeCount += 1;
+    });
+  }
+
+  if (codingSnap.empty) {
+    INITIAL_CODING_PROFILES.forEach((cp) => {
+      const { id, ...rest } = cp;
+      batch.set(doc(db, PORTFOLIO_COLLECTIONS.codingProfiles, id), {
+        ...rest,
+        updatedAt: now,
+      });
+      writeCount += 1;
+    });
+  }
+
+  if (writeCount === 0) {
+    return;
+  }
 
   try {
     await batch.commit();
@@ -867,9 +926,14 @@ export async function deleteAchievement(achId) {
 export async function upsertCodingProfile(cpId, cpData) {
   requireDb();
 
+  const cleanUrl = sanitizeUrl(cpData.profileUrl);
+  if (!cleanUrl) {
+    throw new Error('Please enter a valid http:// or https:// profile URL.');
+  }
+
   const payload = {
     platform: (cpData.platform || '').trim().slice(0, 80),
-    profileUrl: sanitizeUrl(cpData.profileUrl),
+    profileUrl: cleanUrl,
     problemsSolved: (cpData.problemsSolved || '').trim().slice(0, 60),
     displayOrder: Number(cpData.displayOrder) || 1,
     isVisible: Boolean(cpData.isVisible ?? true),
@@ -977,6 +1041,10 @@ export async function deleteContactMessage(messageId) {
 
 export async function saveMediaFileRecord(fileMeta) {
   requireDb();
+  const cleanUrl = sanitizeUrl(fileMeta.url, 1000);
+  if (!cleanUrl) {
+    throw new Error('A valid file URL is required.');
+  }
   try {
     const created = await addDoc(collection(db, PORTFOLIO_COLLECTIONS.mediaFiles), {
       fileName: (fileMeta.fileName || 'file').trim().slice(0, 200),
@@ -986,7 +1054,7 @@ export async function saveMediaFileRecord(fileMeta) {
       )
         ? fileMeta.category
         : 'other',
-      url: sanitizeUrl(fileMeta.url),
+      url: cleanUrl,
       storagePath: (fileMeta.storagePath || '').trim().slice(0, 400),
       sizeBytes: Number(fileMeta.sizeBytes) || 0,
       uploadedAt: serverTimestamp(),

@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, Edit2, Plus, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { formatFirestoreErrorMessage } from '../services/firebase';
 import { deleteSkill, upsertSkill } from '../services/firestoreService';
 
 const ICON_OPTIONS = [
@@ -74,7 +75,10 @@ export default function SkillsManager({ skills, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'Skill saved to Firestore.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to save skill.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to save skill.'),
+      });
     } finally {
       setSaving(false);
     }
@@ -101,7 +105,10 @@ export default function SkillsManager({ skills, onSaved }) {
       });
       await onSaved();
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to reorder skill.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to reorder skill.'),
+      });
     }
   };
 
@@ -112,7 +119,10 @@ export default function SkillsManager({ skills, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'Skill removed.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to delete skill.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to delete skill.'),
+      });
     }
   };
 

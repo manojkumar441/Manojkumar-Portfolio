@@ -1,5 +1,6 @@
 import { Edit2, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
+import { formatFirestoreErrorMessage } from '../services/firebase';
 import {
   deleteEducation,
   deleteExperience,
@@ -50,7 +51,10 @@ export default function EducationManager({ education, experience, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'Education record saved.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to save education.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to save education.'),
+      });
     } finally {
       setSavingEdu(false);
     }
@@ -63,7 +67,10 @@ export default function EducationManager({ education, experience, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'Education record deleted.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to delete record.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to delete record.'),
+      });
     }
   };
 
@@ -81,7 +88,10 @@ export default function EducationManager({ education, experience, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'Experience entry saved.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to save experience.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to save experience.'),
+      });
     } finally {
       setSavingExp(false);
     }
@@ -94,7 +104,10 @@ export default function EducationManager({ education, experience, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'Experience entry deleted.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to delete experience.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to delete experience.'),
+      });
     }
   };
 
@@ -240,7 +253,17 @@ export default function EducationManager({ education, experience, onSaved }) {
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setEduForm(item)}
+                  onClick={() =>
+                    setEduForm({
+                      id: item.id,
+                      institution: item.institution || '',
+                      degree: item.degree || '',
+                      duration: item.duration || '',
+                      cgpa: item.cgpa || '',
+                      displayOrder: item.displayOrder ?? 1,
+                      isVisible: item.isVisible !== false,
+                    })
+                  }
                   className="portfolio-btn-secondary text-xs px-3 py-1.5 min-h-[36px]"
                 >
                   <Edit2 className="w-3.5 h-3.5" />

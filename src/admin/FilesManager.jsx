@@ -9,6 +9,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { formatFirestoreErrorMessage } from '../services/firebase';
 import {
   deleteMediaFileRecord,
   saveMediaFileRecord,
@@ -54,7 +55,10 @@ export default function FilesManager({ profile, mediaFiles, onSaved }) {
         text: 'Resume PDF uploaded and published to Download Resume buttons.',
       });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to upload resume.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to upload resume.'),
+      });
     } finally {
       setUploadingResume(false);
     }
@@ -72,7 +76,10 @@ export default function FilesManager({ profile, mediaFiles, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'Resume link updated in Firestore.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to save resume link.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to save resume link.'),
+      });
     }
   };
 
@@ -88,7 +95,10 @@ export default function FilesManager({ profile, mediaFiles, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: `Uploaded ${uploaded.fileName} to Firebase Storage.` });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to upload file.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to upload file.'),
+      });
     } finally {
       setUploadingAsset(false);
     }
@@ -104,7 +114,10 @@ export default function FilesManager({ profile, mediaFiles, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'File removed from storage and registry.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to delete file.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to delete file.'),
+      });
     }
   };
 

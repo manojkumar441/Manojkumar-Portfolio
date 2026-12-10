@@ -1,5 +1,6 @@
 import { Save } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { formatFirestoreErrorMessage } from '../services/firebase';
 import { saveProfile } from '../services/firestoreService';
 
 export default function AboutManager({ profile, onSaved }) {
@@ -24,7 +25,10 @@ export default function AboutManager({ profile, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'About section updated in Firestore.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to save About details.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to save About details.'),
+      });
     } finally {
       setSaving(false);
     }

@@ -40,6 +40,10 @@ import { usePortfolio } from '../context/PortfolioContext';
 import { useTheme } from '../context/ThemeContext';
 import { logoutAdmin } from '../services/authService';
 import {
+  formatFirestoreErrorMessage,
+  isPermissionDeniedError,
+} from '../services/firebase';
+import {
   fetchAdminAllCollections,
   fetchAdminSummaryCounts,
   seedInitialPortfolioToFirestore,
@@ -70,6 +74,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [seeding, setSeeding] = useState(false);
   const [error, setError] = useState('');
+  const [permissionHelpNeeded, setPermissionHelpNeeded] = useState(false);
   const [adminData, setAdminData] = useState(null);
   const [counts, setCounts] = useState({
     totalProjects: 0,
@@ -103,26 +108,10 @@ export default function AdminDashboard() {
     }
   };
 
-  const formatAdminLoadError = (err) => {
-    const raw = err?.message || '';
-    try {
-      const parsed = JSON.parse(raw);
-      const inner = (parsed?.error || '').toLowerCase();
-      if (inner.includes('permission') || inner.includes('insufficient')) {
-        return 'Firestore denied admin access. Make sure you merged /firestore.rules into your habit-tracker-8b20e Firestore Rules and signed in with an email-verified admin account.';
-      }
-      if (inner.includes('offline') || inner.includes('unavailable')) {
-        return 'Cloud Firestore is currently offline or unreachable. Verify your connection and ensure the (default) Firestore database is enabled in habit-tracker-8b20e.';
-      }
-      return parsed?.error || 'Unable to load admin data from Firestore.';
-    } catch {
-      return raw || 'Unable to load admin data from Firestore. Check your permissions.';
-    }
-  };
-
   const loadAll = useCallback(async () => {
     setLoading(true);
     setError('');
+    setPermissionHelpNeeded(false);
     try {
       const allData = await fetchAdminAllCollections();
       const summaryCounts = await fetchAdminSummaryCounts();
@@ -132,7 +121,8 @@ export default function AdminDashboard() {
       }
       await refreshPortfolio();
     } catch (err) {
-      setError(formatAdminLoadError(err));
+      setPermissionHelpNeeded(isPermissionDeniedError(err));
+      setError(formatFirestoreErrorMessage(err, 'Unable to load admin data from Firestore.'));
     } finally {
       setLoading(false);
     }
@@ -145,11 +135,13 @@ export default function AdminDashboard() {
   const handleSeedInitialData = async () => {
     setSeeding(true);
     setError('');
+    setPermissionHelpNeeded(false);
     try {
       await seedInitialPortfolioToFirestore();
       await loadAll();
     } catch (err) {
-      setError(err?.message || 'Unable to initialize Firestore data.');
+      setPermissionHelpNeeded(isPermissionDeniedError(err));
+      setError(formatFirestoreErrorMessage(err, 'Unable to initialize Firestore data.'));
     } finally {
       setSeeding(false);
     }
@@ -465,9 +457,39 @@ export default function AdminDashboard() {
           {error && (
             <div
               role="alert"
-              className="mb-6 p-4 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/30 text-sm text-red-800 dark:text-red-200"
+              className="mb-6 p-4 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/30 text-sm text-red-800 dark:text-red-200 space-y-3"
             >
-              {error}
+              <p>{error}</p>
+              {permissionHelpNeeded && adminData && (
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleCopyRules}
+                    className="portfolio-btn-secondary text-xs px-3 py-1.5 min-h-[36px]"
+                  >
+                    {copiedRules ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Copied Portfolio Rules Block</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copy Portfolio Rules Block</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={loadAll}
+                    disabled={loading}
+                    className="portfolio-btn-secondary text-xs px-3 py-1.5 min-h-[36px]"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                    <span>Retry Connection</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
 

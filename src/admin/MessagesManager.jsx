@@ -7,6 +7,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { formatFirestoreErrorMessage } from '../services/firebase';
 import {
   deleteContactMessage,
   markContactMessageReadStatus,
@@ -74,7 +75,10 @@ export default function MessagesManager({ messages, onSaved }) {
       await markContactMessageReadStatus(msg.id, !msg.isRead);
       await onSaved();
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to update read status.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to update read status.'),
+      });
     }
   };
 
@@ -98,7 +102,10 @@ export default function MessagesManager({ messages, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'Contact message deleted.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to delete message.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to delete message.'),
+      });
     }
   };
 

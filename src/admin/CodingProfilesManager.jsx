@@ -1,5 +1,6 @@
 import { Edit2, ExternalLink, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
+import { formatFirestoreErrorMessage } from '../services/firebase';
 import { deleteCodingProfile, upsertCodingProfile } from '../services/firestoreService';
 
 const EMPTY_CP = {
@@ -31,7 +32,10 @@ export default function CodingProfilesManager({ codingProfiles, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'Coding profile saved.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to save coding profile.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to save coding profile.'),
+      });
     } finally {
       setSaving(false);
     }
@@ -44,7 +48,10 @@ export default function CodingProfilesManager({ codingProfiles, onSaved }) {
       await onSaved();
       setStatus({ type: 'success', text: 'Coding profile removed.' });
     } catch (err) {
-      setStatus({ type: 'error', text: err?.message || 'Unable to remove profile.' });
+      setStatus({
+        type: 'error',
+        text: formatFirestoreErrorMessage(err, 'Unable to remove profile.'),
+      });
     }
   };
 
@@ -182,7 +189,16 @@ export default function CodingProfilesManager({ codingProfiles, onSaved }) {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => setForm(cp)}
+                onClick={() =>
+                  setForm({
+                    id: cp.id,
+                    platform: cp.platform || '',
+                    profileUrl: cp.profileUrl || '',
+                    problemsSolved: cp.problemsSolved || '',
+                    displayOrder: cp.displayOrder ?? 1,
+                    isVisible: cp.isVisible !== false,
+                  })
+                }
                 className="portfolio-btn-secondary text-xs px-3 py-1.5 min-h-[36px]"
               >
                 <Edit2 className="w-3.5 h-3.5" />
