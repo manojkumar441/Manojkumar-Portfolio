@@ -1,8 +1,8 @@
 import { Save, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { formatFirestoreErrorMessage } from '../services/firebase';
-import { saveMediaFileRecord, saveProfile } from '../services/firestoreService';
-import { uploadPortfolioFile } from '../services/storageService';
+import { saveProfile } from '../services/firestoreService';
+import uploadToCloudinary from '../utils/uploadToCloudinary';
 
 export default function ProfileManager({ profile, onSaved }) {
   const [form, setForm] = useState(profile);
@@ -26,30 +26,46 @@ export default function ProfileManager({ profile, onSaved }) {
     }));
   };
 
+
   const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
     setUploading(true);
     setProgress(0);
     setStatus({ type: '', text: '' });
 
     try {
-      const uploaded = await uploadPortfolioFile(file, 'profile', setProgress);
-      await saveMediaFileRecord(uploaded);
-      const updatedProfile = { ...form, profileImage: uploaded.url };
-      setForm(updatedProfile);
+      setProgress(30);
+
+      const imageUrl = await uploadToCloudinary(file);
+
+      setProgress(80);
+
+      const updatedProfile = {
+        ...form,
+        profileImage: imageUrl,
+      };
+
       await saveProfile(updatedProfile);
+      setForm(updatedProfile);
       await onSaved();
-      setStatus({ type: 'success', text: 'Profile image uploaded and saved.' });
+
+      setProgress(100);
+      setStatus({
+        type: 'success',
+        text: 'Profile image uploaded and saved.',
+      });
     } catch (err) {
       setStatus({
         type: 'error',
-        text: formatFirestoreErrorMessage(err, 'Unable to upload image.'),
+        text: err.message || 'Unable to upload image.',
       });
     } finally {
       setUploading(false);
     }
   };
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -73,11 +89,10 @@ export default function ProfileManager({ profile, onSaved }) {
     <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl">
       {status.text && (
         <div
-          className={`p-3.5 rounded-lg border text-sm ${
-            status.type === 'success'
+          className={`p-3.5 rounded-lg border text-sm ${status.type === 'success'
               ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
               : 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200'
-          }`}
+            }`}
         >
           {status.text}
         </div>
